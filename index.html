@@ -364,7 +364,7 @@
     var a2 = await choose(['안다.', '모른다.'], 296.1);
     await wait(500);
     var r2 = a2 === 0 ? ['잘 됐네요.'] : ['모른다면서 왜', '반말이신지...'];
-    var step2 = 24;                                                      /* 두 줄짜리 답은 줄 간격이 좁음(8.5mm) */
+    var step2 = 30;                                                      /* 다른 두 줄 답과 같은 줄 간격 */
     await typeLines(r2, X_TEXT, 326.1, step2);
     var y = 326.1 + (r2.length - 1) * step2 + 60;
     await typeLines(['저는', '곽민주입니다.', '친해지실래요?'], X_TEXT, y, 30);
