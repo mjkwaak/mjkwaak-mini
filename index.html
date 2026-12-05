@@ -374,7 +374,7 @@
       await typeLine('아, ' + name + rago + ' 하셨죠?', X_TEXT, 206.1);
     } else {
       name = await askName(206.1);
-      try{ localStorage.setItem('miniName', name);   // 이름은 탭을 닫아도 기억 (엔딩 뒤 다시 시작할 때 씀) }catch(e){}
+      try{ localStorage.setItem('miniName', name); }catch(e){}   // 이름은 탭을 닫아도 기억 (엔딩 뒤 다시 시작할 때 씀)
     }
     await wait(300);
     await typeLine(name + ' 님,', X_TEXT, 236.1);
