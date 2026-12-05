@@ -190,6 +190,8 @@
 (function(){
   var stage = document.getElementById('stage'), gate = document.getElementById('gate'), skipBtn = document.getElementById('skip');
   var ctx = null, started = false, token = 0;
+  var REPLAY = false, REPLAY_NOW = false;                                 /* 엔딩을 본 뒤 다시 시작한 경우 (같은 탭에서만 유지) */
+  try{ REPLAY = sessionStorage.getItem('miniReplay') === '1'; REPLAY_NOW = sessionStorage.getItem('miniReplayNow') === '1'; sessionStorage.removeItem('miniReplayNow'); }catch(e){}
 
   /* ---- 글자 PNG 렌더링: 폰트를 웹에 올릴 수 없어서 글자마다 PNG(assets/glyphs/16진코드.png)를 이어 붙임 ---- */
   var GL_READY = {}, GL_IMG = {};   /* 글자별 PNG 로딩 상태·이미지 (ready() 에서 채움) */
@@ -376,7 +378,18 @@
     var yEnd = y + 60;
     var last, a3 = await choose(['좋아요.', '싫어 이 자식아.'], yEnd + 30);
     await wait(500);
-    if(a3 === 0){
+    if(REPLAY){                                                          /* 엔딩을 본 뒤 다시 시작한 대화: 답만 바뀌고 나머지는 같음 */
+      var yr = yEnd + 60, rr = a3 === 0 ? [['이미 저에 대한', '걸 알고 계시지', '않나요?'], ['원하신다면...']] : [['싫다면서 끝까지', '해주셨네요.'], ['감사합니다.']];
+      await typeLines(rr[0], X_TEXT, yr, 30);
+      var yr2 = yr + (rr[0].length - 1) * 30 + 60;
+      await typeLines(rr[1], X_TEXT, yr2, 30);
+      var yr3 = yr2 + 60;
+      if(a3 === 0) await typeLines(['많은 시간을', '보낼수록', '많은 것을', '알게 됩니다.'], X_TEXT, yr3, 30);
+      else await typeLines(['많은 시간을', '보낼수록 저에 대해 더', '많이 알 수 있어요.'], X_TEXT, yr3, 30);
+      var yr4 = yr3 + (a3 === 0 ? 3 : 2) * 30 + 60;
+      await typeLines(['그럼 이번에도', '잘 부탁드립니다.'], X_TEXT, yr4, 30);
+      last = yr4 + 30;
+    } else if(a3 === 0){
       var y3 = yEnd + 60;
       await typeLine('좋습니다.', X_TEXT, y3);
       await typeLines(['제가 준비한', '게임을 통해', '우린 가까워질', '수 있어요.'], X_TEXT, y3 + 54, 30);
@@ -1148,19 +1161,14 @@
   async function finale(){
     var g = gen; prepareParts();
     await wait(600); if(g !== gen) return;
-    await typeRightLines([['제가 준비한', 119.5], ['이야기를 모두', 149.5], ['수집하셨군요.', 179.5], ['이제 저희 좀', 209.5], ['친해졌나요?', 239.5],
-                          ['아무 키를', 299.5], ['눌러서', 329.5], ['진행하기', 359.5]]);
+    await typeRightLines([['제가 준비한', 119.5], ['이야기를 모두', 149.5], ['수집하셨군요.', 179.5], ['이제 저희 좀', 209.5], ['친해졌나요?', 239.5]]);
     if(g !== gen) return;
-    return new Promise(function(res){
-      function onAny(e){
-        if(g !== gen){ window.removeEventListener('keydown', onAny); return res(); }
-        if(e.repeat) return;
-        window.removeEventListener('keydown', onAny); promptListener = null;
-        if(ctx) selectSound();
-        collapseText(g); res();
-      }
-      promptListener = onAny; window.addEventListener('keydown', onAny);
-    });
+    /* 엔딩: 글자가 떨어지는 대신 잠시 뒤 화면 전체가 서서히 사라지고 맨 처음 대화부터 다시 시작 */
+    await wait(2500); if(g !== gen) return;
+    document.body.style.transition = 'opacity 2.5s'; document.body.style.opacity = '0';
+    await wait(2700); if(g !== gen){ document.body.style.opacity = ''; return; }
+    try{ sessionStorage.setItem('miniReplay', '1'); sessionStorage.setItem('miniReplayNow', '1'); }catch(e){}
+    location.reload();
   }
   function collapseText(g){
     var VW = document.documentElement.clientWidth, floorY = window.innerHeight, CW = 4, H = new Float32Array(Math.ceil(VW / CW) + 3), ps = [];
@@ -1420,7 +1428,8 @@
   }
   /* 첫 화면: "친해질 준비 중..." 을 한 글자씩 타이핑 → 2초 유지 → 인트로(run) 시작 */
   async function bootIntro(){
-    await PRELOAD_ALL;                                              // 글자 PNG를 다 받은 뒤에 타이핑 시작
+    await PRELOAD_ALL;
+    if(REPLAY_NOW){ gate.classList.add('off'); await new Promise(function(r){ setTimeout(r, 600); }); if(started) return; started = true; t0begin = performance.now(); run(); return; }   // 엔딩에서 바로 넘어온 경우: 준비 문구 없이 첫 대화부터                                              // 글자 PNG를 다 받은 뒤에 타이핑 시작
     var gs = Array.prototype.slice.call(gate.querySelectorAll('.g')), txt = '친해질 준비 중...';
     for(var i = 0; i < gs.length; i++){
       var c = txt.charAt(i); await ready(c);
