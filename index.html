@@ -365,16 +365,16 @@
     await typeLine(rude ? '어우... 네.' : '반갑습니다.', X_TEXT, 116.1);
     await typeLines(['성함이 어떻게', '되세요?'], X_TEXT, 146.1, 30);
     var name, oldName = null;
-    try{ oldName = sessionStorage.getItem('miniName'); }catch(e){}
-    if(REPLAY && oldName){                                               /* 엔딩 뒤 다시 시작: 이름 칸이 0.3초 뜨고 지워진 뒤 "아, ○○ 이라고 하셨죠?" */
+    try{ oldName = localStorage.getItem('miniName'); }catch(e){}
+    if(REPLAY && oldName){                                               /* 엔딩 뒤 다시 시작: 이름 칸이 0.5초 뜨고 지워진 뒤 "아, ○○ 이라고 하셨죠?" */
       name = oldName; askName(206.1);
-      await wait(300);
+      await wait(500);
       var nw = stage.querySelector('.name-wrap'); if(nw){ nw.querySelector('input').blur(); nw.remove(); }
       var lc = name.charCodeAt(name.length - 1), rago = (lc >= 0xAC00 && lc <= 0xD7A3) ? ((lc - 0xAC00) % 28 ? '이라고' : '라고') : '(이)라고';   // 받침 있으면 민준이라고, 없으면 민주라고 (한글이 아니면 (이)라고)
       await typeLine('아, ' + name + rago + ' 하셨죠?', X_TEXT, 206.1);
     } else {
       name = await askName(206.1);
-      try{ sessionStorage.setItem('miniName', name); }catch(e){}
+      try{ localStorage.setItem('miniName', name);   // 이름은 탭을 닫아도 기억 (엔딩 뒤 다시 시작할 때 씀) }catch(e){}
     }
     await wait(300);
     await typeLine(name + ' 님,', X_TEXT, 236.1);
