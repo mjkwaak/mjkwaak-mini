@@ -1169,10 +1169,20 @@
   async function finale(){
     var g = gen; prepareParts();
     await wait(600); if(g !== gen) return;
-    await typeRightLines([['제가 준비한', 119.5], ['이야기를 모두', 149.5], ['수집하셨군요.', 179.5], ['이제 저희 좀', 239.5], ['친해졌나요?', 269.5]]);
+    await typeRightLines([['제가 준비한', 119.5], ['이야기를 모두', 149.5], ['수집하셨군요.', 179.5], ['이제 저희 좀', 239.5], ['친해졌나요?', 269.5],
+                          ['아무 키나', 329.5], ['눌러서', 359.5], ['진행하기', 389.5]]);
     if(g !== gen) return;
-    /* 엔딩: 글자가 떨어지는 대신 잠시 뒤 화면 전체가 서서히 사라지고 맨 처음 대화부터 다시 시작 */
-    await wait(2500); if(g !== gen) return;
+    /* 엔딩: 글자가 떨어지는 대신 아무 키나 누르면 화면 전체가 서서히 사라지고 맨 처음 대화부터 다시 시작 */
+    await new Promise(function(res){                                     // 아무 키나 누르면 진행
+      function onAny(e){
+        if(e.repeat) return;
+        window.removeEventListener('keydown', onAny); promptListener = null;
+        if(g === gen && ctx) selectSound();
+        res();
+      }
+      promptListener = onAny; window.addEventListener('keydown', onAny);
+    });
+    if(g !== gen) return;
     document.body.style.transition = 'opacity 2.5s'; document.body.style.opacity = '0';
     await wait(2700); if(g !== gen){ document.body.style.opacity = ''; return; }
     try{ sessionStorage.setItem('miniReplay', '1'); sessionStorage.setItem('miniReplayNow', '1'); }catch(e){}
