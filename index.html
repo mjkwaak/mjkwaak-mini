@@ -207,6 +207,7 @@
   function Tadd(el, s){ for(var i = 0; i < s.length; i++){ if(s.charAt(i) === '\n') el.appendChild(document.createElement('br')); else el.appendChild(glyph(s.charAt(i))); } }
   function T(el, s){ el.textContent = ''; el.setAttribute('aria-label', s); Tadd(el, String(s)); }
   [skipBtn, document.getElementById('timer'), gate].forEach(function(el){ T(el, el.textContent); });
+  T(document.querySelector(".pc-only p"), "PC 환경에 최적화되어 있습니다.\nPC에서 접속해 주세요.");   // PC 안내 문구도 대화와 같은 글자 PNG 로
   function ready(c){                                                      // 글자 PNG를 내려받고 디코딩까지 끝나면 resolve (실패하면 두 번 더 재시도)
     if(c === ' ' || c === '\n' || GLYPH_OK.indexOf(c) < 0) return Promise.resolve();
     if(GL_READY[c]) return GL_READY[c];
