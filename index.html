@@ -364,27 +364,28 @@
     await wait(500);
     await typeLine(rude ? '어우... 네.' : '반갑습니다.', X_TEXT, 116.1);
     await typeLines(['성함이 어떻게', '되세요?'], X_TEXT, 146.1, 30);
-    var name, oldName = null;
+    var name, oldName = null, dy = 0;                                    /* dy: 다시 시작한 대화에서 '아, ○○라고 하셨죠?' 한 줄만큼 아래로 */
     try{ oldName = localStorage.getItem('miniName'); }catch(e){}
-    if(REPLAY && oldName){                                               /* 엔딩 뒤 다시 시작: 이름 칸이 0.5초 뜨고 지워진 뒤 "아, ○○ 이라고 하셨죠?" */
+    if(REPLAY && oldName){                                               /* 엔딩 뒤 다시 시작: 이름 칸이 1초 뜨고 지워진 뒤 빈 줄 다음에 "아, ○○ 이라고 하셨죠?" */
       name = oldName; askName(206.1);
-      await wait(500);
+      await wait(1000);
       var nw = stage.querySelector('.name-wrap'); if(nw){ nw.querySelector('input').blur(); nw.remove(); }
       var lc = name.charCodeAt(name.length - 1), rago = (lc >= 0xAC00 && lc <= 0xD7A3) ? ((lc - 0xAC00) % 28 ? '이라고' : '라고') : '(이)라고';   // 받침 있으면 민준이라고, 없으면 민주라고 (한글이 아니면 (이)라고)
-      await typeLine('아, ' + name + rago + ' 하셨죠?', X_TEXT, 206.1);
+      await typeLine('아, ' + name + rago + ' 하셨죠?', X_TEXT, 236.1);
+      dy = 30;
     } else {
       name = await askName(206.1);
       try{ localStorage.setItem('miniName', name); }catch(e){}   // 이름은 탭을 닫아도 기억 (엔딩 뒤 다시 시작할 때 씀)
     }
     await wait(300);
-    await typeLine(name + ' 님,', X_TEXT, 236.1);
-    await typeLine('절 알고 계세요?', X_TEXT, 266.1);
-    var a2 = await choose(['안다.', '모른다.'], 296.1);
+    await typeLine(name + ' 님,', X_TEXT, 236.1 + dy);
+    await typeLine('절 알고 계세요?', X_TEXT, 266.1 + dy);
+    var a2 = await choose(['안다.', '모른다.'], 296.1 + dy);
     await wait(500);
     var r2 = a2 === 0 ? ['잘됐네요.'] : ['모른다면서 왜', '반말이신지...'];
     var step2 = 30;                                                      /* 다른 두 줄 답과 같은 줄 간격 */
-    await typeLines(r2, X_TEXT, 326.1, step2);
-    var y = 326.1 + (r2.length - 1) * step2 + 60;
+    await typeLines(r2, X_TEXT, 326.1 + dy, step2);
+    var y = 326.1 + dy + (r2.length - 1) * step2 + 60;
     await typeLines(['저는', '곽민주입니다.', '친해지실래요?'], X_TEXT, y, 30);
     var yEnd = y + 60;
     var last, a3 = await choose(['좋아요.', '싫어 이 자식아.'], yEnd + 30);
