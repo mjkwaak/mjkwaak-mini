@@ -190,7 +190,7 @@
 (function(){
   var stage = document.getElementById('stage'), gate = document.getElementById('gate'), skipBtn = document.getElementById('skip');
   var ctx = null, started = false, token = 0;
-  var REPLAY = false, REPLAY_NOW = false;                                 /* 엔딩을 본 뒤 다시 시작한 경우 (같은 탭에서만 유지) */
+  var REPLAY = false, REPLAY_NOW = false, typedName = null;                                 /* 엔딩을 본 뒤 다시 시작한 경우 (같은 탭에서만 유지) */
   try{ REPLAY = sessionStorage.getItem('miniReplay') === '1'; REPLAY_NOW = sessionStorage.getItem('miniReplayNow') === '1'; sessionStorage.removeItem('miniReplayNow'); }catch(e){}
 
   /* ---- 글자 PNG 렌더링: 폰트를 웹에 올릴 수 없어서 글자마다 PNG(assets/glyphs/16진코드.png)를 이어 붙임 ---- */
@@ -254,6 +254,7 @@
   }
   function tick(){
     if(!ctx) return;
+    if(ctx.state !== 'running'){ try{ ctx.resume(); }catch(e){} return; }   // 탭 전환 등으로 소리가 멈춰 있으면 다시 켬 (멈춘 동안 쌓였다가 한꺼번에 나지 않게 이번 글자는 건너뜀)
     burst(850  + Math.random()*150, 1.2, .095, .022, 0);      // 도
     burst(2600 + Math.random()*500, 1.5, .06, .016, .035);   // 각
   }
@@ -365,9 +366,9 @@
     await typeLine(rude ? '어우... 네.' : '반갑습니다.', X_TEXT, 116.1);
     await typeLines(['성함이 어떻게', '되세요?'], X_TEXT, 146.1, 30);
     var name, oldName = null, dy = 0;                                    /* dy: 다시 시작한 대화에서 '아, ○○라고 하셨죠?' 한 줄만큼 아래로 */
-    try{ oldName = localStorage.getItem('miniName'); }catch(e){}
+    try{ oldName = sessionStorage.getItem('miniReplayName'); localStorage.removeItem('miniName'); }catch(e){}   // 엔딩을 본 판에서 입력한 이름만 씀
     if(REPLAY && oldName){                                               /* 엔딩 뒤 다시 시작: 이름 칸이 1초 뜨고 지워진 뒤 빈 줄 다음에 "아, ○○ 이라고 하셨죠?" */
-      name = oldName; askName(206.1);
+      name = typedName = oldName; askName(206.1);
       await wait(1000);
       var nw = stage.querySelector('.name-wrap'); if(nw){ nw.querySelector('input').blur(); nw.remove(); }
       var lc = name.charCodeAt(name.length - 1), rago = (lc >= 0xAC00 && lc <= 0xD7A3) ? ((lc - 0xAC00) % 28 ? '이라고' : '라고') : '(이)라고';   // 받침 있으면 민준이라고, 없으면 민주라고 (한글이 아니면 (이)라고)
@@ -375,7 +376,7 @@
       dy = 30;
     } else {
       name = await askName(206.1);
-      try{ localStorage.setItem('miniName', name); }catch(e){}   // 이름은 탭을 닫아도 기억 (엔딩 뒤 다시 시작할 때 씀)
+      typedName = name;                                                  // 이번 판에서 직접 입력한 이름 (엔딩까지 가면 다음 판에 씀)
     }
     await wait(300);
     await typeLine(name + ' 님,', X_TEXT, 236.1 + dy);
@@ -668,7 +669,7 @@
     gen++; token++; inTutorial = false; hits = 0; hideStar(); trailReset(); stopBgm(true);                                       // 진행 중이던 튜토리얼 흐름·타이핑 정지
     drives.forEach(function(f){ f(); }); drives = []; mazeStop = null;
     if(overListener){ window.removeEventListener('keydown', overListener); overListener = null; }
-    if(promptListener){ window.removeEventListener('keydown', promptListener); promptListener = null; }
+    if(promptListener){ window.removeEventListener('keydown', promptListener); window.removeEventListener('pointerdown', promptListener); promptListener = null; }
     Array.prototype.slice.call(document.querySelectorAll('.fallg')).forEach(function(c){ c.remove(); });
     Array.prototype.slice.call(stage.children).forEach(function(c){
       if(preKids.indexOf(c) < 0 && c !== timerEl && c !== tip && c !== tutEl && c !== backBtn && !/^skip/.test(c.id)){ c.remove(); }
@@ -1174,19 +1175,19 @@
                           ['아무 키나', 329.5], ['눌러서', 359.5], ['진행하기', 389.5]]);
     if(g !== gen) return;
     /* 엔딩: 글자가 떨어지는 대신 아무 키나 누르면 화면 전체가 서서히 사라지고 맨 처음 대화부터 다시 시작 */
-    await new Promise(function(res){                                     // 아무 키나 누르면 진행
+    await new Promise(function(res){                                     // 아무 키나 누르거나 클릭하면 진행
       function onAny(e){
         if(e.repeat) return;
-        window.removeEventListener('keydown', onAny); promptListener = null;
+        window.removeEventListener('keydown', onAny); window.removeEventListener('pointerdown', onAny); promptListener = null;
         if(g === gen && ctx) selectSound();
         res();
       }
-      promptListener = onAny; window.addEventListener('keydown', onAny);
+      promptListener = onAny; window.addEventListener('keydown', onAny); window.addEventListener('pointerdown', onAny);   // 키 · 클릭 모두
     });
     if(g !== gen) return;
     document.body.style.transition = 'opacity 2.5s'; document.body.style.opacity = '0';
     await wait(2700); if(g !== gen){ document.body.style.opacity = ''; return; }
-    try{ sessionStorage.setItem('miniReplay', '1'); sessionStorage.setItem('miniReplayNow', '1'); }catch(e){}
+    try{ sessionStorage.setItem('miniReplay', '1'); sessionStorage.setItem('miniReplayNow', '1'); if(typedName) sessionStorage.setItem('miniReplayName', typedName); else sessionStorage.removeItem('miniReplayName'); }catch(e){}
     location.reload();
   }
   function collapseText(g){
@@ -1271,7 +1272,7 @@
     gen++; token++; hits = 0; hideStar(); trailReset(); stopBgm(true);
     drives.forEach(function(fn){ fn(); }); drives = []; mazeStop = null; if(gameStop){ gameStop(); gameStop = null; }
     if(overListener){ window.removeEventListener('keydown', overListener); overListener = null; }
-    if(promptListener){ window.removeEventListener('keydown', promptListener); promptListener = null; }
+    if(promptListener){ window.removeEventListener('keydown', promptListener); window.removeEventListener('pointerdown', promptListener); promptListener = null; }
     clearShakeMsg(); Array.prototype.slice.call(document.querySelectorAll('.fallg')).forEach(function(c){ c.remove(); });
     Array.prototype.slice.call(stage.children).forEach(function(c){
       if(preKids.indexOf(c) < 0 && c !== timerEl && c !== tip && c !== tutEl && c !== backBtn && !/^skip/.test(c.id) && c !== tlabelEl){ c.remove(); }
