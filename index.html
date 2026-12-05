@@ -370,7 +370,8 @@
       name = oldName; askName(206.1);
       await wait(300);
       var nw = stage.querySelector('.name-wrap'); if(nw){ nw.querySelector('input').blur(); nw.remove(); }
-      await typeLine('아, ' + name + ' 이라고 하셨죠?', X_TEXT, 206.1);
+      var lc = name.charCodeAt(name.length - 1), rago = (lc >= 0xAC00 && lc <= 0xD7A3) ? ((lc - 0xAC00) % 28 ? '이라고' : '라고') : '(이)라고';   // 받침 있으면 민준이라고, 없으면 민주라고 (한글이 아니면 (이)라고)
+      await typeLine('아, ' + name + rago + ' 하셨죠?', X_TEXT, 206.1);
     } else {
       name = await askName(206.1);
       try{ sessionStorage.setItem('miniName', name); }catch(e){}
