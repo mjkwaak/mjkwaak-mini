@@ -93,9 +93,13 @@
   @keyframes gatepulse{ 0%,100%{ opacity:.6 } 50%{ opacity:.2 } }   /* 가장 진할 때도 완전한 검정이 아니라 회색 */
   .gate.off{ display:none; }
   @keyframes pulse{ 50%{ opacity:.35 } }
+  /* PC 전용 안내 : 화면 폭이 1024px 보다 좁으면(모바일 · 좁힌 창) 흰 화면에 안내 문구만 (첫 화면 문구와 같은 글꼴 · 1920 기준 크기 20px) */
+  .pc-only{ display:none; position:fixed; inset:0; z-index:9999; background:#fff; color:#000; place-items:center; text-align:center; font-size:20px; line-height:1.5; padding:0 20px; cursor:default; }
+  @media (max-width:1023px){ .pc-only{ display:grid; } body{ overflow:hidden; } }
 </style>
 </head>
 <body>
+<div class="pc-only"><p>PC 환경에 최적화되어 있습니다.<br>PC에서 접속해 주세요.</p></div>
 <main class="stage" id="stage">
   <button class="skip fade" id="skip" type="button">스킵하기</button>
   <div class="timer" id="timer">00:00</div>
