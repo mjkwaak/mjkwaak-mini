@@ -94,7 +94,7 @@
   .gate.off{ display:none; }
   @keyframes pulse{ 50%{ opacity:.35 } }
   /* PC 전용 안내 : 화면 폭이 1024px 보다 좁으면(모바일 · 좁힌 창) 흰 화면에 안내 문구만 (대화 본문과 같은 서체 · 크기 · 행간 · 색) */
-  .pc-only{ display:none; position:fixed; inset:0; z-index:9999; background:#fff; color:#231f20; place-items:center; text-align:center; font-family:"Apple SD Gothic Neo",serif; font-weight:400; --u:calc(min(100vw, 100vh * 16 / 9) / 1920); font-size:calc(var(--u) * 20); line-height:calc(var(--u) * 30); white-space:nowrap; cursor:default; }
+  .pc-only{ display:none; position:fixed; inset:0; z-index:9999; background:#fff; color:#231f20; place-items:center; text-align:center; font-family:"Apple SD Gothic Neo",serif; font-weight:400; --u:calc(min(100vw, 100vh * 16 / 9) / 1920); font-size:max(15px, calc(var(--u) * 20)); line-height:max(22.5px, calc(var(--u) * 30)); white-space:nowrap; cursor:default; }
   @media (max-width:1023px){ .pc-only{ display:grid; } body{ overflow:hidden; } }
 </style>
 </head>
