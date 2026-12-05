@@ -364,7 +364,17 @@
     await wait(500);
     await typeLine(rude ? '어우... 네.' : '반갑습니다.', X_TEXT, 116.1);
     await typeLines(['성함이 어떻게', '되세요?'], X_TEXT, 146.1, 30);
-    var name = await askName(206.1);
+    var name, oldName = null;
+    try{ oldName = sessionStorage.getItem('miniName'); }catch(e){}
+    if(REPLAY && oldName){                                               /* 엔딩 뒤 다시 시작: 이름 칸이 0.3초 뜨고 지워진 뒤 "아, ○○ 이라고 하셨죠?" */
+      name = oldName; askName(206.1);
+      await wait(300);
+      var nw = stage.querySelector('.name-wrap'); if(nw){ nw.querySelector('input').blur(); nw.remove(); }
+      await typeLine('아, ' + name + ' 이라고 하셨죠?', X_TEXT, 206.1);
+    } else {
+      name = await askName(206.1);
+      try{ sessionStorage.setItem('miniName', name); }catch(e){}
+    }
     await wait(300);
     await typeLine(name + ' 님,', X_TEXT, 236.1);
     await typeLine('절 알고 계세요?', X_TEXT, 266.1);
@@ -1158,7 +1168,7 @@
   async function finale(){
     var g = gen; prepareParts();
     await wait(600); if(g !== gen) return;
-    await typeRightLines([['제가 준비한', 119.5], ['이야기를 모두', 149.5], ['수집하셨군요.', 179.5], ['이제 저희 좀', 209.5], ['친해졌나요?', 239.5]]);
+    await typeRightLines([['제가 준비한', 119.5], ['이야기를 모두', 149.5], ['수집하셨군요.', 179.5], ['이제 저희 좀', 239.5], ['친해졌나요?', 269.5]]);
     if(g !== gen) return;
     /* 엔딩: 글자가 떨어지는 대신 잠시 뒤 화면 전체가 서서히 사라지고 맨 처음 대화부터 다시 시작 */
     await wait(2500); if(g !== gen) return;
