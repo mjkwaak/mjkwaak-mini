@@ -1106,17 +1106,22 @@
 
   /* 판 순서: 매 판 무작위 (아래 pickLevel) */
   var lastLevel = -1, recentNew = [], forceLevel = null;
-  function pickLevel(){                                                  /* 처음 8판: 일러스트 맵(4~10) 중 무작위, 같은 맵은 4판 이상 지나야 다시 / 8~17판(난이도 중): 일러스트 대지 2 맵(mid) / 18판 이후(난이도 상): 네모 버튼 맵만 */
+  var mapBag = {};                                                      /* 단계별로 이미 나온 맵 : 그 단계의 맵을 한 번씩 다 본 뒤에야 같은 맵이 다시 나옴 */
+  function pickFromBag(phase, cands){
+    var used = mapBag[phase] || (mapBag[phase] = []), fresh = cands.filter(function(k){ return used.indexOf(k) < 0; });
+    if(!fresh.length){ used.length = 0; fresh = cands.filter(function(k){ return k !== lastLevel; }); if(!fresh.length) fresh = cands; }   // 다 봤으면 처음부터 (방금 나온 맵은 빼고)
+    var k = fresh[Math.floor(Math.random() * fresh.length)]; used.push(k); return k;
+  }
+  function pickLevel(){                                                  /* 처음 8판: 일러스트 맵(4~10 등) / 8~17판(난이도 중): 대지 2 맵(mid) / 18판 이후(난이도 상): 네모 버튼 맵만. 각 단계에서 안 나온 맵을 먼저 보여 줌 */
     var pool = [], k;
     if(forceLevel !== null){ k = forceLevel; forceLevel = null; return lastLevel = k; }
     if(collected.length < 8){
-      for(k = 4; k < LEVELS.length; k++) if(recentNew.indexOf(k) < 0 && !LEVELS[k].hard && !LEVELS[k].mid) pool.push(k);
-      k = pool[Math.floor(Math.random() * pool.length)];
-      recentNew.push(k); if(recentNew.length > 3) recentNew.shift();
-      return lastLevel = k;
+      for(k = 4; k < LEVELS.length; k++) if(!LEVELS[k].hard && !LEVELS[k].mid) pool.push(k);
+      return lastLevel = pickFromBag('easy', pool);
     }
-    for(k = 0; k < LEVELS.length; k++) if((collected.length >= 18 ? LEVELS[k].hard : LEVELS[k].mid) && k !== lastLevel) pool.push(k);   // 난이도 상(18개 수집 후)은 네모 버튼 맵만
-    return lastLevel = pool[Math.floor(Math.random() * pool.length)];
+    var hardPhase = collected.length >= 18;
+    for(k = 0; k < LEVELS.length; k++) if(hardPhase ? LEVELS[k].hard : LEVELS[k].mid) pool.push(k);   // 난이도 상(18개 수집 후)은 네모 버튼 맵만
+    return lastLevel = pickFromBag(hardPhase ? 'hard' : 'mid', pool);
   }
 
   /* 원에 도달한 1초 뒤: 스르륵 다음 화면으로 + 글 덩어리 하나 수집 */
