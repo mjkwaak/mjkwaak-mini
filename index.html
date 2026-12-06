@@ -71,18 +71,6 @@
     display:grid; place-items:center; background:none; border:0; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .6s; }
   .back.on{ opacity:1; pointer-events:auto; }
   .back svg{ width:calc(var(--u) * 30); height:calc(var(--u) * 26); fill:#231f20; }
-  .skip41{ position:absolute; right:calc(var(--u) * 78.35); bottom:calc(var(--u) * 18.35); z-index:8; width:calc(var(--u) * 50); height:calc(var(--u) * 46);
-    display:grid; place-items:center; background:none; border:0; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .6s; }   /* 임시(테스트용): 41단계로 건너뛰기 */
-  .back.on ~ .skip41{ opacity:1; pointer-events:auto; }
-  .skip41 i{ display:block; width:calc(var(--u) * 26); height:calc(var(--u) * 26); border-radius:50%; background:#231f20; }
-  .skip18{ position:absolute; right:calc(var(--u) * 138.35); bottom:calc(var(--u) * 18.35); z-index:8; width:calc(var(--u) * 50); height:calc(var(--u) * 46);
-    display:grid; place-items:center; background:none; border:0; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .6s; }   /* 임시(테스트용): 난이도 상(18개 수집 후)으로 건너뛰기 */
-  .back.on ~ .skip18{ opacity:1; pointer-events:auto; }
-  .skip7{ position:absolute; right:calc(var(--u) * 198.35); bottom:calc(var(--u) * 18.35); z-index:8; width:calc(var(--u) * 50); height:calc(var(--u) * 46);
-    display:grid; place-items:center; background:none; border:0; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .6s; }   /* 임시(테스트용): 난이도 중(8개 수집 후)으로 건너뛰기 */
-  .back.on ~ .skip7{ opacity:1; pointer-events:auto; }
-  .skip7 i{ display:block; width:calc(var(--u) * 26); height:calc(var(--u) * 23); background:#231f20; clip-path:polygon(50% 0, 100% 100%, 0 100%); }
-  .skip18 i{ display:block; width:calc(var(--u) * 24); height:calc(var(--u) * 24); background:#231f20; }
   .fallg{ position:fixed; margin:0; pointer-events:none; z-index:50; will-change:transform; }
   .over{ animation:fadein .4s ease-out both; }
   @keyframes fadein{ from{ opacity:0 } }
@@ -146,9 +134,6 @@
 </svg>
   <div class="tip" id="tip"></div>
   <button class="back" id="back" type="button" aria-label="타이틀로 돌아가기"><svg viewBox="0 0 30 26"><polygon points="15,0 30,26 0,26"/></svg></button>
-  <button class="skip41" id="skip41" type="button" aria-label="41단계로 건너뛰기(임시)"><i></i></button>
-  <button class="skip7" id="skip7" type="button" aria-label="난이도 중으로 건너뛰기(임시)"><i></i></button>
-  <button class="skip18" id="skip18" type="button" aria-label="난이도 상으로 건너뛰기(임시)"><i></i></button>
   <svg class="tutsvg" id="tut" viewBox="0 0 1920 1080" aria-hidden="true">
     <rect id="box" x="476.1" y="499" width="967.8" height="82" fill="#000" transform="translate(960 540) scale(0 1) translate(-960 -540)"/>
     <path id="maze" d="M1093.3 354.2 C1093.3 322.1 1081.7 294.5 1058.6 271.4 C1035.5 248.3 1007.9 236.8 975.9 236.8 L672.6 236.8 L672.6 158.2 L1176.5 158.2 L1176.5 921.8 L1093.3 921.8 Z" fill="#000" style="opacity:0;transition:opacity .5s"/>
@@ -1004,7 +989,7 @@
   function playGame(){
     var L = LEVELS[curLevel], over = false, lock = false, won = false, power = false, star = null, deaths = 0;   // deaths: 이 맵에서 죽은 횟수
     clearShakeMsg(); hideStar(); trailReset();
-    var starPos = Math.random() < .5 ? starSpot(curLevel) : null, pg = gen;
+    var starPos = Math.random() < 1 / 12 ? starSpot(curLevel) : null   /* 별은 12판에 1번꼴 */, pg = gen;
     if(starPos) setTimeout(function(){                                  // 세모·원이 나타나고 1초 뒤에 별 등장
       if(pg !== gen || over || won) return;
       star = starPos; showStar(starPos, function(){ return star === starPos; });
@@ -1266,54 +1251,6 @@
     })(t0);
   }
 
-  /* 임시(테스트용): 동그라미 버튼 → 41/41 상태로 바로 이동. 나중에 이 블록과 .skip41 버튼·CSS 삭제 */
-  var skip41 = document.getElementById('skip41'), skip18 = document.getElementById('skip18'), skip7 = document.getElementById('skip7');
-  function haltGame(){                                                   // 진행 중이던 판·타이핑·문구를 모두 멈추고 화면을 비움
-    gen++; token++; hits = 0; hideStar(); trailReset(); stopBgm(true);
-    drives.forEach(function(fn){ fn(); }); drives = []; mazeStop = null; if(gameStop){ gameStop(); gameStop = null; }
-    if(overListener){ window.removeEventListener('keydown', overListener); overListener = null; }
-    if(promptListener){ window.removeEventListener('keydown', promptListener); window.removeEventListener('pointerdown', promptListener); promptListener = null; }
-    clearShakeMsg(); Array.prototype.slice.call(document.querySelectorAll('.fallg')).forEach(function(c){ c.remove(); });
-    Array.prototype.slice.call(stage.children).forEach(function(c){
-      if(preKids.indexOf(c) < 0 && c !== timerEl && c !== tip && c !== tutEl && c !== backBtn && !/^skip/.test(c.id) && c !== tlabelEl){ c.remove(); }
-    });
-    TS.op = 0; TS.gs = 0; renderT(); setArt(-1);
-  }
-  skip41.addEventListener('click', function(){
-    if(!tutStarted || inTutorial) return;
-    skip41.blur(); haltGame();
-    collected = CHUNKS.map(function(c, k){ return k; });
-    T(tlabelEl, labelText()); renderCollected(); finale();
-  });
-  skip18.addEventListener('click', async function(){                    // 18개 수집한 상태(난이도 상)로: 첫 판은 네모 버튼 맵
-    if(!tutStarted || inTutorial) return;
-    skip18.blur(); haltGame();
-    collected = []; for(var n = 0; n < 18; n++) collected.push(pickNext());
-    var hards = []; LEVELS.forEach(function(L, k){ if(L.hard) hards.push(k); });
-    forceLevel = hards[Math.floor(Math.random() * hards.length)]; var g = gen;
-    T(tlabelEl, labelText()); renderCollected();
-    curLevel = pickLevel(); setArt(curLevel);
-    await wait(500); if(g !== gen) return;
-    await setupPlayer(); if(g !== gen) return;
-    playGame();
-  });
-  skip7.addEventListener('click', async function(){                     // 8개 수집한 상태(난이도 중, 9번째 판부터)로
-    if(!tutStarted || inTutorial) return;
-    skip7.blur(); haltGame();
-    collected = []; for(var n = 0; n < 8; n++) collected.push(pickNext());
-    var mids = []; LEVELS.forEach(function(L, k){ if(L.mid) mids.push(k); });
-    forceLevel = mids[Math.floor(Math.random() * mids.length)]; var g = gen;
-    T(tlabelEl, labelText()); renderCollected();
-    curLevel = pickLevel(); setArt(curLevel);
-    await wait(500); if(g !== gen) return;
-    await setupPlayer(); if(g !== gen) return;
-    playGame();
-  });
-  [[skip41, '41단계로 (임시)'], [skip18, '난이도 상으로 (임시)'], [skip7, '난이도 중으로 (임시)']].forEach(function(p){
-    p[0].addEventListener('mouseenter', function(){ T(tip, p[1]); tip.classList.add('on'); });
-    p[0].addEventListener('mousemove', function(e){ tip.style.transform = 'translate(' + (e.clientX - 10) + 'px,' + e.clientY + 'px) translate(-100%, -50%)'; });
-    p[0].addEventListener('mouseleave', function(){ tip.classList.remove('on'); });
-  });
 
   async function showGame(){
     if(collected.length >= CHUNKS.length){ showFinal(); return; }
