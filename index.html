@@ -862,8 +862,27 @@
     }
     return [x, y];
   }
+  function centerSafe(L, p){                                            // 난이도 중 맵 : 곧은 통로(폭이 일정한 구간)일 때만 폭 방향으로 한가운데에 맞춤. 갈림길 · 모서리는 그대로
+    var x = p[0], y = p[1];
+    function ext(ax, ay, dx, dy){ var n = 0; while(n < 400 && onRoad(L, ax + dx * (n + 1), ay + dy * (n + 1))) n++; return n; }
+    function chord(ax, ay, hor){ return hor ? [ext(ax, ay, -1, 0), ext(ax, ay, 1, 0)] : [ext(ax, ay, 0, -1), ext(ax, ay, 0, 1)]; }
+    function straight(hor){                                             // hor : 가로로 잰 폭을 세로로 움직이며 비교 (세로로 곧은 통로인지)
+      var ws = [], c0 = null;
+      for(var d = -30; d <= 30; d += 10){ var c = hor ? chord(x, y + d, true) : chord(x + d, y, false); ws.push(c[0] + c[1]); if(d === 0) c0 = c; }
+      var mx = Math.max.apply(null, ws), mn = Math.min.apply(null, ws);
+      return (mx - mn <= 4 && mx <= 300) ? {w: mx, off: (c0[1] - c0[0]) / 2} : null;
+    }
+    var v = straight(true), h = straight(false);
+    if(v && (!h || v.w <= h.w)) x += v.off; else if(h) y += h.off;
+    return [x, y];
+  }
   LEVELS.forEach(function(L){                                           // 일러스트 맵: 세모·원을 통로 한가운데로
-    if(!L.mat || L.mid || L.mv) return;                                          // 난이도 중은 일러스트에서 잡은 위치 그대로 사용
+    if(L.mid && !L.mv && !L.ring){                                      // 난이도 중 : 곧은 통로일 때만 (사진처럼 막대 중앙에서 치우친 경우를 바로잡음)
+      var s2 = centerSafe(L, [L.start.x, L.start.y]); L.start.x = s2[0]; L.start.y = s2[1];
+      var g2 = centerSafe(L, [L.goal.x, L.goal.y]); L.goal.x = g2[0]; L.goal.y = g2[1];
+      return;
+    }
+    if(!L.mat || L.mid || L.mv) return;
     var s = centerInRoad(L, [L.start.x, L.start.y]); L.start.x = s[0]; L.start.y = s[1];
     if(L.ring) return;                                                  // 링 안의 원은 디자인 위치 그대로
     var g = centerInRoad(L, [L.goal.x, L.goal.y]); L.goal.x = g[0]; L.goal.y = g[1];
