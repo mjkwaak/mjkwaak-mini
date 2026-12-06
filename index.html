@@ -175,8 +175,8 @@
 (function(){
   var stage = document.getElementById('stage'), gate = document.getElementById('gate'), skipBtn = document.getElementById('skip');
   var ctx = null, started = false, token = 0;
-  var REPLAY = false, REPLAY_NOW = false, typedName = null;                                 /* 엔딩을 본 뒤 다시 시작한 경우 (같은 탭에서만 유지) */
-  try{ REPLAY = sessionStorage.getItem('miniReplay') === '1'; REPLAY_NOW = sessionStorage.getItem('miniReplayNow') === '1'; sessionStorage.removeItem('miniReplayNow'); }catch(e){}
+  var REPLAY = false, REPLAY_NOW = false, REPLAYNAME = null, typedName = null;                                 /* 엔딩을 본 뒤 다시 시작한 경우 (같은 탭에서만 유지) */
+  try{ REPLAY = REPLAY_NOW = sessionStorage.getItem('miniReplayNow') === '1'; REPLAYNAME = REPLAY ? sessionStorage.getItem('miniReplayName') : null; ['miniReplay', 'miniReplayNow', 'miniReplayName'].forEach(function(k){ sessionStorage.removeItem(k); }); }catch(e){}   /* 엔딩 직후 한 번만 : 새로고침하면 전부 지워서 평소 대화로 */
 
   /* ---- 글자 PNG 렌더링: 폰트를 웹에 올릴 수 없어서 글자마다 PNG(assets/glyphs/16진코드.png)를 이어 붙임 ---- */
   var GL_READY = {}, GL_IMG = {};   /* 글자별 PNG 로딩 상태·이미지 (ready() 에서 채움) */
@@ -351,7 +351,7 @@
     await typeLine(rude ? '어우... 네.' : '반갑습니다.', X_TEXT, 116.1);
     await typeLines(['성함이 어떻게', '되세요?'], X_TEXT, 146.1, 30);
     var name, oldName = null, dy = 0;                                    /* dy: 다시 시작한 대화에서 '아, ○○라고 하셨죠?' 한 줄만큼 아래로 */
-    try{ oldName = sessionStorage.getItem('miniReplayName'); localStorage.removeItem('miniName'); }catch(e){}   // 엔딩을 본 판에서 입력한 이름만 씀
+    try{ oldName = REPLAYNAME; localStorage.removeItem('miniName'); }catch(e){}   // 엔딩을 본 판에서 입력한 이름만 씀
     if(REPLAY && oldName){                                               /* 엔딩 뒤 다시 시작: 이름 칸이 1초 뜨고 지워진 뒤 빈 줄 다음에 "아, ○○ 이라고 하셨죠?" */
       name = typedName = oldName; askName(206.1);
       await wait(1000);
